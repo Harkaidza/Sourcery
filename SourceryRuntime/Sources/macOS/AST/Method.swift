@@ -21,9 +21,25 @@ public final class Method: NSObject, SourceryModel, Annotated, Documented, Defin
     }
 
     // sourcery: skipEquality, skipDescription
-    /// Method name without arguments names, parentheses and generic types, i.e. `foo` (can be used to generate code for method call)
+    /// Method name without argument names, parentheses and generic types, with argument labels appended in
+    /// UpperCamelCase so overloaded methods with the same base name can be distinguished,
+    /// i.e. `foo` for `foo()` or `fooBarBaz` for `foo(bar:baz:)`.
+    /// @MainActor and other attributes on the method do not affect the result.
     public var callName: String {
-        return shortName.range(of: "<").map({ String(shortName[..<$0.lowerBound]) }) ?? shortName
+        let base: String
+        if let genericRange = shortName.range(of: "<") {
+            base = String(shortName[..<genericRange.lowerBound])
+        } else {
+            base = shortName
+        }
+        guard let openParen = selectorName.firstIndex(of: "("),
+              let closeParen = selectorName.lastIndex(of: ")") else {
+            return base
+        }
+        let labelsString = String(selectorName[selectorName.index(after: openParen)..<closeParen])
+        let labels = labelsString.components(separatedBy: ":").filter { !$0.isEmpty && $0 != "_" }
+        guard !labels.isEmpty else { return base }
+        return base + labels.map { $0.prefix(1).uppercased() + $0.dropFirst() }.joined()
     }
 
     /// Method parameters

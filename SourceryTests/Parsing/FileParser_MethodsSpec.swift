@@ -589,6 +589,25 @@ class FileParserMethodsSpec: QuickSpec {
                             ], annotations: ["anAnnotation": "PARAM A AND METHOD ONLY" as NSString], definedInTypeName: TypeName(name: "Foo"))
                         ])]))
                 }
+
+                it("computes unique callName for @MainActor overloaded methods in a protocol") {
+                    let types = parse("""
+                        class SomeType {}
+                        class AnotherType {}
+                        protocol MyProtocol: AnyObject {
+                            @MainActor func handle(actionEvent: SomeType)
+                            @MainActor func handle(outputEvent: AnotherType)
+                        }
+                        """)
+                    let proto = types.first(where: { $0.name == "MyProtocol" })
+                    let methods = proto?.methods ?? []
+                    expect(methods.count).to(equal(2))
+                    let m1 = methods.first(where: { $0.selectorName == "handle(actionEvent:)" })
+                    let m2 = methods.first(where: { $0.selectorName == "handle(outputEvent:)" })
+                    expect(m1?.callName).to(equal("handleActionEvent"))
+                    expect(m2?.callName).to(equal("handleOutputEvent"))
+                    expect(m1?.callName).notTo(equal(m2?.callName))
+                }
             }
         }
     }

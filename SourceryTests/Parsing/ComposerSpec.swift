@@ -118,7 +118,7 @@ class ParserComposerSpec: QuickSpec {
                             expect(fooBar?.name).to(equal("fooBar<T>(bar: T)"))
                             expect(fooBar?.selectorName).to(equal("fooBar(bar:)"))
                             expect(fooBar?.shortName).to(equal("fooBar<T>"))
-                            expect(fooBar?.callName).to(equal("fooBar"))
+                            expect(fooBar?.callName).to(equal("fooBarBar"))
                             expect(fooBar?.returnTypeName).to(equal(TypeName(name: "Void where T: Equatable")))
                             expect(fooBar?.unwrappedReturnTypeName).to(equal("Void"))
                             expect(fooBar?.returnType).to(beNil())
